@@ -10,9 +10,9 @@ import SwiftData
 
 @main
 struct YahooAssignmentApp: App {
+    @State private var viewModel = CompanyListViewModel()
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
-            Item.self,
         ])
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
 
@@ -25,8 +25,12 @@ struct YahooAssignmentApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            CompanyListView(viewModel: viewModel)
+                .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+                    Task {
+                        await DataManager.shared.refreshData()
+                    }
+                }
         }
-        .modelContainer(sharedModelContainer)
     }
 }
